@@ -5,6 +5,6 @@ window.MDWNH_STATS = {
   "ytViews": 1402118,
   "ytSubsText": "37.3 ألف مشترك",
   "ytVideos": 101,
-  "discMembers": 1364,
+  "discMembers": 1367,
   "at": "2026-11-29"
 };
