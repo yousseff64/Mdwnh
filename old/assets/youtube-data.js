@@ -10,6 +10,15 @@ window.MDWNH_YT = [
     "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
   },
   {
+    "videoId": "aYXdflzQ1yo",
+    "title": "كيف تعمل بتركيز؟",
+    "published": "2026-07-31T17:17:12+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/aYXdflzQ1yo/hqdefault.jpg",
+    "link": "https://www.youtube.com/watch?v=aYXdflzQ1yo",
+    "channelName": "مدونة ستوديو",
+    "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
+  },
+  {
     "videoId": "h_2FFW6mZ5g",
     "title": "عالم المدونة",
     "published": "2026-06-11T18:30:20+00:00",
@@ -28,29 +37,20 @@ window.MDWNH_YT = [
     "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
   },
   {
+    "videoId": "KRuVul1IcbM",
+    "title": "غدًا … غمام 🌧️ #animation",
+    "published": "2026-05-06T17:56:58+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/KRuVul1IcbM/hqdefault.jpg",
+    "link": "https://www.youtube.com/watch?v=KRuVul1IcbM",
+    "channelName": "مدونة ستوديو",
+    "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
+  },
+  {
     "videoId": "00aH0qeo6dY",
     "title": "غدًا ...  غمام 🌧️",
     "published": "2026-05-06T17:41:48+00:00",
     "thumbnail": "https://i.ytimg.com/vi/00aH0qeo6dY/hqdefault.jpg",
     "link": "https://www.youtube.com/watch?v=00aH0qeo6dY",
-    "channelName": "مدونة ستوديو",
-    "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
-  },
-  {
-    "videoId": "tJfiXnSMD0c",
-    "title": "قصة باب الحجرة🚪 - اقرأها الآن !!",
-    "published": "2026-04-25T16:21:46+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/tJfiXnSMD0c/hqdefault.jpg",
-    "link": "https://www.youtube.com/watch?v=tJfiXnSMD0c",
-    "channelName": "مدونة ستوديو",
-    "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
-  },
-  {
-    "videoId": "ftUknipRrKA",
-    "title": "تشويقة فلم غمام",
-    "published": "2026-01-29T12:50:18+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/ftUknipRrKA/hqdefault.jpg",
-    "link": "https://www.youtube.com/watch?v=ftUknipRrKA",
     "channelName": "مدونة ستوديو",
     "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
   }
