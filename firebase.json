@@ -1,5 +1,27 @@
 {
   "database": {
     "rules": "database.rules.json"
-  }
+  },
+  "hosting": [
+    {
+      "target": "world",
+      "public": "world",
+      "cleanUrls": true,
+      "ignore": [
+        "**/._*",
+        "**/.DS_Store"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(webp|woff2|png|ico)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=604800"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
