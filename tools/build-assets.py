@@ -861,7 +861,9 @@ def build_careers():
 # the comic shelf, each of the three readers, and /projects.
 OG_CARDS = ["home", "project", "projects", "comics", "careers",
             "samarqand", "ghamam", "hujra", "lis", "fasl", "qird",
-            "comic-hujra", "comic-samarqand", "comic-qird"]
+            "comic-hujra", "comic-samarqand", "comic-qird",
+            # world.mdwn.studio. Remake it whenever that site gains real content.
+            "world"]
 OG_SIZE = (1200, 630)
 # A card that was finished by hand ships as it is instead of being laid out:
 # the name is matched against the files at the top of Art/, and the box is
