@@ -174,6 +174,29 @@ marginalia may be tracked.
 - Section headers get a small eyebrow line above them listing real names
   separated by `·` (project names, platform names, role names).
 
+## The welcome (مَرْحَبًا)
+
+The first screen, above أَخْبَارُ المُدَوَّنَةِ: the aerial loop over the
+مدونة house, the logo over a huge `مَرْحَبًا`, the sparkles (rocking) and the
+spiral (turning on itself), and a short paragraph at the foot. `js/welcome.js`.
+
+- **The loop** is cut from `Art/welcome/aerial.mp4` (a 4K master): the last
+  1.5 s dissolved into the first, 6.5 s, no audio, brought down to 1920 and a
+  720x1280 phone column (H.264 CRF 26/28, AV1 CRF 38: by eye, no loss). `assets/video/welcome*.mp4` (wide and a
+  9:16 phone column, H.264 and AV1) and the stills `welcome*.webp` (the
+  loop's first frame, so the video fades in over it). The still is preloaded;
+  the video is asked for after `load`, and skipped under reduced motion,
+  Save-Data and 2G/3G.
+- **The way down is a fall through cloud.** `--p` (0 to 1 over the section)
+  pushes the film in, sinks the greeting, whitens the foot, and drives the
+  loose clouds over the seam below it. Each cloud has a depth: far ones
+  small, hazed and slow, near ones big, blurred and fast. Keep them
+  parallaxed; the client rejected the bank moving as one sheet.
+- The bar over it is white glass with ink (`.nav--light`, set by
+  welcome.js), not dark and not green: the client tried both. Its logo is
+  the usual white mark darkened by a filter, never `logo-dark.webp`, which
+  carries the Latin name.
+
 ## The falling سراج section
 
 `js/fall.js` is the one piece with a load bearing layout contract. Do not

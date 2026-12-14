@@ -1,3 +1,4 @@
+import { initWelcome } from './welcome.js';
 import { initHero } from './hero.js';
 import { initMarquee } from './marquee.js';
 import { initFall } from './fall.js';
@@ -5,7 +6,7 @@ import { initAbout } from './about.js';
 import { initContribute } from './contribute.js';
 import { initWins } from './wins.js';
 import { initCommunity } from './community.js';
-import { initNav, initRails, initReveal, initCards, initFooter } from './ambient.js?v=2';
+import { initNav, initRails, initReveal, initCards, initFooter } from './ambient.js?v=3';
 import { afterLoad } from './util.js';
 import { paintLive } from './live.js';
 
@@ -14,6 +15,7 @@ initNav();
 initRails();
 initCards();
 initReveal();
+initWelcome();
 initHero();
 initAbout();
 initMarquee();

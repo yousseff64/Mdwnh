@@ -103,7 +103,7 @@ export function initRails() {
     entries.forEach((e) => {
       if (!e.isIntersecting || e.target === active) return;
       active = e.target;
-      const ink = e.target.matches('.news, .about, .community') ? '#ffffff8a'
+      const ink = e.target.matches('.welcome, .news, .about, .community') ? '#ffffff8a'
         : e.target.matches('.voices, .contribute, .pfoot') ? '#ffffff5c'
         : e.target.matches('.wins') ? '#32323275'
         : 'var(--ink-45)';

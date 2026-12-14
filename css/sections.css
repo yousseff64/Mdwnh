@@ -359,6 +359,225 @@
   }
 }
 
+/* ============================================================== welcome === */
+
+/* مَرْحَبًا: the first screen. The aerial loop over the مدونة house, the
+   greeting set huge in the middle, the logo over it, two house marks, and a
+   short paragraph at the foot. It is one screen plus the cloud seam's upper
+   band, like the news below it, so the seam starts under the fold.
+
+   Scrolling down is the camera sinking toward the house (js/welcome.js
+   writes --p, 0 at the top to 1 once the section has scrolled away): the
+   film pushes in and lags behind the page, the greeting sinks and fades,
+   the marks fly off ahead of it, a white haze rises from the foot, and
+   loose clouds rush up over the seam, so the news arrives out of a cloud. */
+.welcome {
+  --p: 0;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  height: calc(100svh + var(--seam-rise));
+  min-height: calc(32rem + var(--seam-rise));
+  overflow: clip;
+  isolation: isolate;
+  background: #7d8a6a;
+  color: #fff;
+}
+
+.welcome__scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.welcome__film {
+  position: absolute;
+  inset: -3%;
+  transform-origin: 50% 44%;
+  translate: calc(var(--px) * -10px) calc(var(--p) * 34svh + var(--py) * -6px);
+  scale: calc(1 + var(--p) * 0.16);
+}
+.welcome__film { will-change: translate, scale; }
+.welcome__film picture,
+.welcome__still,
+.welcome__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+/* the loop is the still's own first frame, so it can fade in over it */
+.welcome__video { opacity: 0; transition: opacity 900ms ease; }
+.welcome__video.is-playing { opacity: 1; }
+
+/* Legibility without a scrim: a soft dusk under the bar, a breath of shade
+   behind the word, and the foot deepening so the paragraph holds. The haze
+   on top is the cloud the camera is sinking into: faint at rest, thick by
+   the time the seam passes. */
+.welcome__shade { position: absolute; inset: 0; }
+.welcome__shade::before,
+.welcome__shade::after { content: ''; position: absolute; inset: 0; }
+.welcome__shade::before {
+  background:
+    linear-gradient(to bottom, #1d2a1666 0, #1d2a1600 22%),
+    radial-gradient(46% 34% at 50% 46%, #1d2a1633 0, #1d2a1600 100%),
+    linear-gradient(to top, #1a24145c 0, #1a241400 34%);
+}
+.welcome__shade::after {
+  background: linear-gradient(to top, #fff 0, #ffffffcc 12%, #ffffff00 58%);
+  opacity: calc(0.12 + var(--p) * 1.1);
+}
+
+/* the first screen: everything below sits inside it, clear of the seam */
+.welcome__marks,
+.welcome__body {
+  position: absolute;
+  inset: 0 0 var(--seam-rise);
+}
+.welcome__marks { z-index: 1; pointer-events: none; }
+
+/* Physical sides, as the composition was drawn: the sparkles high on the
+   left, rocking a little; the spiral low on the right, turning on itself. */
+.welcome__sparkles,
+.welcome__spiral {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: calc(var(--px) * -22px) calc(var(--p) * -30svh + var(--py) * -14px);
+}
+.welcome__sparkles {
+  --mark-color: var(--sun);
+  left: 14.5%;
+  top: 18%;
+  width: clamp(5rem, 11vw, 13rem);
+  animation: welcome-rock 6.5s ease-in-out infinite alternate;
+}
+.welcome__spiral {
+  --mark-color: var(--mint);
+  right: 15%;
+  top: 62%;
+  width: clamp(5rem, 11.5vw, 13.5rem);
+  opacity: 0.92;
+  animation: welcome-turn 22s linear infinite;
+}
+@keyframes welcome-rock { from { rotate: -9deg; } to { rotate: 8deg; } }
+@keyframes welcome-turn { to { rotate: -360deg; } }
+
+.welcome__body {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem var(--gutter) 0;
+  translate: calc(var(--px) * -4px) calc(var(--p) * 22svh);
+}
+.welcome__head {
+  display: grid;
+  justify-items: center;
+  /* the word's own line box is tall (tanween above, alif below), so the
+     block is nudged up to sit where the eye puts the middle */
+  margin-block-start: -12svh;
+  opacity: calc(1 - var(--p) * 1.7);
+}
+.welcome__logo {
+  width: clamp(5.5rem, 8.2vw, 9.5rem);
+  height: auto;
+  filter: drop-shadow(0 2px 14px #1d2a1640);
+  margin-block-end: -0.2rem;
+}
+/* Set like the reference: white, regular weight, the size of the screen.
+   Norsal's own tashkeel rides above it. A header, so no tracking. */
+.welcome__word {
+  font-size: min(21vw, 37svh);
+  font-weight: 400;
+  line-height: 1.12;
+  color: #fff;
+  text-shadow: 0 0.02em 0.2em #1d2a1638;
+  /* the fatha and tanween reach above the box: give them room */
+  padding-block-start: 0.08em;
+}
+.welcome__text {
+  position: absolute;
+  inset-block-end: clamp(1.5rem, 7svh, 4.5rem);
+  inset-inline: 0;
+  margin: 0 auto;
+  width: min(100% - var(--gutter) * 2, 31rem);
+  text-align: center;
+  font-size: clamp(0.875rem, 0.95vw, 1rem);
+  line-height: 1.75;
+  color: #fffffff2;
+  text-shadow: 0 1px 12px #1a241480;
+  text-wrap: balance;
+  opacity: calc(1 - var(--p) * 3);
+}
+
+/* Over the first screen the bar is white glass with ink on it (the
+   client's call, over a green tint). js/welcome.js sets .nav--light while
+   the welcome is under the bar; past it, the bar goes back to the white ink
+   and tinted glass of the rest of the page. The logo stays the one mark
+   (logo-dark.webp carries the Latin name, which the client does not want
+   here), darkened to the ink. */
+.nav--light .nav__logo img { filter: brightness(0.196); }
+.nav__logo img { transition: filter 300ms ease; }
+.nav[data-on-tone].nav--light {
+  --nav-ink: var(--ink);
+  --nav-cta-fg: var(--paper);
+  background: color-mix(in srgb, var(--paper) 74%, transparent);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 1px 0 var(--ink-12);
+}
+@media (min-width: 901px) {
+  .nav[data-on-tone].nav--light { box-shadow: 0 0 0 1px #ffffff99, 0 14px 34px -22px #0006; }
+}
+
+/* The seam under the welcome: the shared white strip, plus loose house
+   clouds (js/welcome.js) that the camera falls through. Each waits just
+   under the fold and climbs at a speed set by its depth (--speed), so the
+   far ones drift up slowly behind and the near ones rush past, swelling
+   over the bottom of the scene and gone above the screen by the time the
+   news has it. Its lower band hangs short, clear of the news header.
+   Clipped sideways: an overhang would be scrollable in RTL. */
+.seam--welcome .seam__band--down { height: clamp(2.5rem, 5.5vw, 5rem); }
+.seam__puffs {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 0;
+  overflow: clip visible;
+}
+.seam__puff {
+  position: absolute;
+  bottom: calc(var(--rise, 0rem) - 9rem);
+  aspect-ratio: 721 / 372;
+  translate: 0 calc(var(--wait, 0rem) - var(--p, 0) * var(--speed, 80svh));
+  opacity: var(--haze, 1);
+  filter: blur(var(--blur, 0px));
+}
+.seam--welcome.is-live .seam__puff { will-change: translate; }
+.seam__puff .cloud { inset: 0; width: 100%; }
+.seam__puff .cloud[data-flip] { transform: scaleX(-1); }
+.lite .seam__puff { filter: none; }
+
+/* the news header rises in when it is reached, not on load under the fold */
+.has-welcome .news:not(.is-reached) :is(.news__title, .news__head .eyebrow) { animation-play-state: paused; }
+
+@media (max-aspect-ratio: 4/5) {
+  .welcome__film { inset: -2%; }
+  .welcome__word { font-size: min(31vw, 30svh); }
+  .welcome__sparkles { left: 7%; top: 21%; width: 21vw; }
+  .welcome__spiral { right: 6%; top: 64%; width: 22vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* a still frame: the poster, no sinking, no turning, no drift */
+  .welcome, .seam--welcome { --p: 0 !important; --px: 0 !important; --py: 0 !important; }
+  .welcome__sparkles, .welcome__spiral { animation: none; }
+  .seam__puffs { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav[data-on-tone].nav--light {
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 /* ============================================================ hero news === */
 
 .news {
