@@ -389,10 +389,17 @@
   position: absolute;
   inset: -3%;
   transform-origin: 50% 44%;
-  translate: calc(var(--px) * -10px) calc(var(--p) * 34svh + var(--py) * -6px);
+  transform: translate(calc(var(--px) * -10px), calc(var(--py) * -6px));
+  translate: 0 calc(var(--p) * 34svh);
   scale: calc(1 + var(--p) * 0.16);
 }
-.welcome__film { will-change: translate, scale; }
+/* Everything --p moves gets its own layer, so a scroll frame only moves
+   layers and never repaints the big word, its shadows or the haze. */
+.welcome__film { will-change: transform, translate, scale; }
+.welcome__body { will-change: transform, translate; }
+.welcome__head,
+.welcome__text,
+.welcome__shade::after { will-change: opacity; }
 .welcome__film picture,
 .welcome__still,
 .welcome__video {
@@ -439,7 +446,8 @@
 .welcome__spiral {
   position: absolute;
   aspect-ratio: 1;
-  translate: calc(var(--px) * -22px) calc(var(--p) * -30svh + var(--py) * -14px);
+  transform: translate(calc(var(--px) * -22px), calc(var(--py) * -14px));
+  translate: 0 calc(var(--p) * -30svh);
 }
 .welcome__sparkles {
   --mark-color: var(--sun);
@@ -464,7 +472,8 @@
   display: grid;
   place-items: center;
   padding: 4.5rem var(--gutter) 0;
-  translate: calc(var(--px) * -4px) calc(var(--p) * 22svh);
+  transform: translateX(calc(var(--px) * -4px));
+  translate: 0 calc(var(--p) * 22svh);
 }
 .welcome__head {
   display: grid;
@@ -541,18 +550,29 @@
   height: 0;
   overflow: clip visible;
 }
+/* Each cloud is a plain picture with its focus baked in (no live filter,
+   no mask), moved only by translate and its own drift: work the compositor
+   does alone, so a phone keeps up with the scroll. */
 .seam__puff {
   position: absolute;
   bottom: calc(var(--rise, 0rem) - 9rem);
   aspect-ratio: 721 / 372;
   translate: 0 calc(var(--wait, 0rem) - var(--p, 0) * var(--speed, 80svh));
   opacity: var(--haze, 1);
-  filter: blur(var(--blur, 0px));
+  will-change: translate;
 }
-.seam--welcome.is-live .seam__puff { will-change: translate; }
-.seam__puff .cloud { inset: 0; width: 100%; }
-.seam__puff .cloud[data-flip] { transform: scaleX(-1); }
-.lite .seam__puff { filter: none; }
+.seam__puff img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  animation: none 20s ease-in-out infinite alternate paused;
+}
+.seam__puff img[data-flip] { scale: -1 1; }
+.seam--welcome.is-live .seam__puff img { animation-play-state: running; }
+@keyframes puff-drift-a { from { transform: translate(-6px, 3px) rotate(-0.6deg); } to { transform: translate(7px, -4px) rotate(0.5deg); } }
+@keyframes puff-drift-b { from { transform: translate(5px, -5px) rotate(0.4deg); } to { transform: translate(-8px, 4px) rotate(-0.7deg); } }
+@keyframes puff-drift-c { from { transform: translate(-4px, -3px) rotate(0.6deg); } to { transform: translate(9px, 5px) rotate(-0.3deg); } }
 
 /* the news header rises in when it is reached, not on load under the fold */
 .has-welcome .news:not(.is-reached) :is(.news__title, .news__head .eyebrow) { animation-play-state: paused; }
@@ -562,6 +582,54 @@
   .welcome__word { font-size: min(31vw, 30svh); }
   .welcome__sparkles { left: 7%; top: 21%; width: 21vw; }
   .welcome__spiral { right: 6%; top: 64%; width: 22vw; }
+}
+
+/* Where the browser can drive animations from the scroll itself, the sink
+   is not written from script at all: each layer runs its own keyframes on
+   the welcome's timeline (exit-crossing is exactly --p: 0 when its top
+   meets the top of the screen, 1 when its foot does). The browser moves
+   them with the scroll, on the compositor where it can, so on a phone
+   nothing trails a frame behind the finger. js/welcome.js only writes --p
+   where this is missing. */
+@supports ((animation-timeline: view()) and (timeline-scope: --a)) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the seam's clouds are the welcome's siblings: lift its timeline to both */
+    main:has(> .welcome) { timeline-scope: --welcome; }
+    .welcome { view-timeline: --welcome block; }
+    .welcome__film,
+    .welcome__body,
+    .welcome__head,
+    .welcome__text,
+    .welcome__shade::after,
+    .seam__puff {
+      animation: linear both;
+      animation-timeline: --welcome;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+    .welcome__film { animation-name: welcome-film; }
+    .welcome__body { animation-name: welcome-body; }
+    .welcome__head { animation-name: welcome-head; }
+    .welcome__text { animation-name: welcome-text; }
+    .welcome__shade::after { animation-name: welcome-haze; }
+    .seam__puff { animation-name: welcome-puff; }
+    .welcome__sparkles { animation: welcome-rock 6.5s ease-in-out infinite alternate, welcome-mark linear both; }
+    .welcome__spiral { animation: welcome-turn 22s linear infinite, welcome-mark linear both; }
+    .welcome__sparkles,
+    .welcome__spiral {
+      animation-timeline: auto, --welcome;
+      animation-range: normal, exit-crossing 0% exit-crossing 100%;
+    }
+  }
+}
+@keyframes welcome-film { from { translate: 0 0; scale: 1; } to { translate: 0 34svh; scale: 1.16; } }
+@keyframes welcome-body { from { translate: 0 0; } to { translate: 0 22svh; } }
+@keyframes welcome-mark { from { translate: 0 0; } to { translate: 0 -30svh; } }
+@keyframes welcome-head { from { opacity: 1; } 58.8%, to { opacity: 0; } }
+@keyframes welcome-text { from { opacity: 1; } 33.3%, to { opacity: 0; } }
+@keyframes welcome-haze { from { opacity: 0.12; } 80%, to { opacity: 1; } }
+@keyframes welcome-puff {
+  from { translate: 0 var(--wait, 0rem); }
+  to { translate: 0 calc(var(--wait, 0rem) - var(--speed, 80svh)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

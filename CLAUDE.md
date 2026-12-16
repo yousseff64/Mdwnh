@@ -192,6 +192,16 @@ spiral (turning on itself), and a short paragraph at the foot. `js/welcome.js`.
   loose clouds over the seam below it. Each cloud has a depth: far ones
   small, hazed and slow, near ones big, blurred and fast. Keep them
   parallaxed; the client rejected the bank moving as one sheet.
+- **It must stay cheap on a phone** (it lagged badly once). Where the
+  browser has scroll timelines, the fall is CSS keyframes on the
+  welcome's `view-timeline` (exit-crossing is exactly `--p`), so the
+  browser moves it with the scroll; welcome.js writes `--p` only where
+  that is missing, and both paths must give the same numbers. Animate
+  only translate, scale and opacity, and every layer that moves has
+  `will-change`. The clouds' focus is baked into `puff-0/1/2.webp`
+  (`build-assets.py puffs`), never a live `filter: blur`, and they carry
+  no mask: plain pictures with a CSS drift. AV1 is used only where
+  `mediaCapabilities` says it is decoded in hardware.
 - The bar over it is white glass with ink (`.nav--light`, set by
   welcome.js), not dark and not green: the client tried both. Its logo is
   the usual white mark darkened by a filter, never `logo-dark.webp`, which

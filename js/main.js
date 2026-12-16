@@ -1,4 +1,4 @@
-import { initWelcome } from './welcome.js';
+import { initWelcome } from './welcome.js?v=4';
 import { initHero } from './hero.js';
 import { initMarquee } from './marquee.js';
 import { initFall } from './fall.js';

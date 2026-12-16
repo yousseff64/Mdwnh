@@ -14,7 +14,7 @@
      like the news below.
    ============================================================ */
 
-import { $, el, clamp, reduced, tick, whileVisible, cloudDrift, spring, step } from './util.js';
+import { $, el, clamp, reduced, tick, spring, step } from './util.js';
 
 const PAPER = '#FBFAF9';
 
@@ -30,6 +30,12 @@ const PUFFS = [
   [-8, 0, 0.68], [58, 1, 0.74],
   [24, 0, 0.95]
 ];
+
+/* The blur is baked into three cloud pictures (build-assets.py puffs):
+   sharp, soft and softer, each with its bleed as padding, given here as a
+   share of the cloud's width and height. A live CSS blur re-blurred every
+   cloud on every frame of the scroll, which a phone could not keep up with. */
+const PUFF_PAD = [[0, 0], [0.0417, 0.0806], [0.0889, 0.172]];
 
 export function initWelcome() {
   const section = $('#welcome');
@@ -55,7 +61,10 @@ export function initWelcome() {
   playLoop();
   if (still) return;
 
-  /* ---- the sink ---- */
+  /* ---- the sink ----
+     Where the browser drives it from the scroll itself (sections.css, the
+     welcome timeline), nothing is written from here. */
+  const native = CSS.supports('animation-timeline: view()') && CSS.supports('timeline-scope: --a');
   let lastP = -1;
   const sink = () => {
     const r = section.getBoundingClientRect();
@@ -67,14 +76,20 @@ export function initWelcome() {
     seam?.style.setProperty('--p', v);
   };
   let queued = false;
-  addEventListener('scroll', () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; sink(); });
-  }, { passive: true });
-  addEventListener('resize', sink, { passive: true });
-  sink();
-  if (seam) whileVisible(seam, cloudDrift(seam), '20% 0px');
+  if (!native) {
+    addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; sink(); });
+    }, { passive: true });
+    addEventListener('resize', sink, { passive: true });
+    sink();
+  }
+  /* the clouds' own slow drift is CSS; it only runs while they are near */
+  if (seam) {
+    new IntersectionObserver(([e]) => seam.classList.toggle('is-live', e.isIntersecting),
+      { rootMargin: '20% 0px' }).observe(seam);
+  }
 
   /* ---- the room: the pointer, on springs ---- */
   if (!matchMedia('(pointer: fine)').matches) return;
@@ -105,19 +120,29 @@ export function initWelcome() {
   function buildPuffs() {
     const host = $('#welcomePuffs');
     if (!host) return;
-    /* the blur sits on a wrapper: on the cloud itself the mask would cut
-       it back to a hard edge */
     PUFFS.forEach(([x, rise, z], i) => {
       const w = 10 + z * 28;                       /* rem */
-      const blur = Math.abs(z - 0.42) * 18;        /* px, sharp in the middle distance */
       const top = w * 372 / 721 - 9 + rise;        /* how far it stands above the seam */
+      /* sharp in the middle distance, softer the further off it is: the
+         blur, as a share of the cloud's own width, picks the picture */
+      const share = Math.abs(z - 0.42) * 18 / (w * 16);
+      const focus = share < 0.005 ? 0 : share < 0.022 ? 1 : 2;
+      const [pw, ph] = PUFF_PAD[focus];
+      const img = el('img', {
+        src: `assets/img/puff-${focus}.webp`, alt: '', decoding: 'async', fetchpriority: 'low',
+        'data-flip': i % 2 ? '1' : null,
+        style: `left:${(-pw * 100).toFixed(2)}%;top:${(-ph * 100).toFixed(2)}%;`
+             + `width:${(100 + pw * 200).toFixed(2)}%;height:${(100 + ph * 200).toFixed(2)}%;`
+             + `animation-name:puff-drift-${'abc'[i % 3]};animation-duration:${17 + (i * 7) % 11}s;`
+             + `animation-delay:${-(i * 3.1).toFixed(1)}s`
+      });
       host.append(el('span', {
         class: 'seam__puff',
         style: `inset-inline-start:${x}%;--rise:${rise}rem;width:${w.toFixed(1)}rem;z-index:${Math.round(z * 10)};`
-             + `--blur:${blur.toFixed(1)}px;--haze:${(0.7 + z * 0.3).toFixed(2)};`
+             + `--haze:${(0.7 + z * 0.3).toFixed(2)};`
              /* waits just under the fold, then climbs at its own speed */
              + `--wait:${Math.max(top, 0).toFixed(1)}rem;--speed:${(25 + z * 65).toFixed(0)}svh`
-      }, el('i', { class: 'cloud', 'data-seed': String(i + 1), 'data-flip': i % 2 ? '1' : null })));
+      }, img));
     });
   }
 
@@ -142,11 +167,10 @@ export function initWelcome() {
     const net = navigator.connection;
     if (net && (net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || ''))) return;
 
-    const start = () => {
+    const start = async () => {
       const tall = matchMedia('(max-aspect-ratio: 4/5)').matches;
       const name = tall ? 'welcome-tall' : 'welcome';
-      const av1 = video.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably';
-      video.src = `assets/video/${name}${av1 ? '-av1' : ''}.mp4`;
+      video.src = `assets/video/${name}${await hardwareAv1(tall) ? '-av1' : ''}.mp4`;
       video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
       new IntersectionObserver(([e]) => {
         if (e.isIntersecting) video.play().catch(() => {});
@@ -155,5 +179,21 @@ export function initWelcome() {
     };
     if (document.readyState === 'complete') start();
     else addEventListener('load', start, { once: true });
+  }
+
+  /* AV1 only where the phone decodes it in hardware. Many Android phones
+     say they play it but do it on the CPU, which then fights the scroll for
+     every frame; H.264 is hardware decoded everywhere. */
+  async function hardwareAv1(tall) {
+    const type = 'video/mp4; codecs="av01.0.08M.08"';
+    if (video.canPlayType(type) !== 'probably') return false;
+    if (!navigator.mediaCapabilities?.decodingInfo) return false;
+    try {
+      const info = await navigator.mediaCapabilities.decodingInfo({
+        type: 'file',
+        video: { contentType: type, width: tall ? 720 : 1920, height: tall ? 1280 : 1080, bitrate: 3e6, framerate: 24 }
+      });
+      return info.supported && info.smooth && info.powerEfficient;
+    } catch { return false; }
   }
 }

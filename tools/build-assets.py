@@ -490,6 +490,40 @@ def build_showreel():
         os.path.getsize(out) / 1024, poster / 1024))
 
 
+# ----------------------------------------------------------- welcome puffs ---
+
+# The loose clouds over the welcome seam, at three depths of focus: sharp,
+# soft and softer. [name, width, blur as a share of the cloud's width]
+PUFFS = [("puff-0", 720, 0.0), ("puff-1", 480, 0.014), ("puff-2", 360, 0.03)]
+
+
+def build_puffs():
+    """
+    The welcome's clouds are out of focus by depth. A live CSS blur on each
+    one costs a phone a full re-blur of a large layer every frame they move,
+    so the blur is baked here instead: white clouds on alpha, the blur's
+    bleed kept as padding around the cloud. js/welcome.js sizes the padding
+    back out (PUFF_PAD there must match the pads printed here).
+    """
+    from PIL import ImageFilter
+    alpha = Image.open(src("Art", "cloud.png")).convert("RGBA").getchannel("A")
+    d = ensure("img")
+    for name, w, share in PUFFS:
+        h = round(alpha.height * w / alpha.width)
+        a = alpha.resize((w, h), Image.LANCZOS)
+        sigma = share * w
+        pad = round(sigma * 3)
+        if pad:
+            canvas = Image.new("L", (w + pad * 2, h + pad * 2), 0)
+            canvas.paste(a, (pad, pad))
+            a = canvas.filter(ImageFilter.GaussianBlur(sigma))
+        im = Image.new("RGBA", a.size, (255, 255, 255, 0))
+        im.putalpha(a)
+        size = save_webp(im, os.path.join(d, name + ".webp"), quality=80)
+        print("puffs      {}  {}x{}  pad {:.4f} x {:.4f}  {:.0f} KB".format(
+            name, *a.size, pad / w, pad / h, size / 1024))
+
+
 # -------------------------------------------------------------- seam cloud ---
 
 def build_seam():
@@ -915,7 +949,7 @@ def build_og(only=None):
 
 
 STEPS = [build_images, build_logos, build_banners, build_covers, build_scenery, build_icons, build_award, build_wins, build_fall,
-         build_video, build_showreel, build_seam, build_avatars, build_community, build_stills, build_backgrounds, build_careers, build_og]
+         build_video, build_showreel, build_seam, build_puffs, build_avatars, build_community, build_stills, build_backgrounds, build_careers, build_og]
 
 if __name__ == "__main__":
     # no arguments builds everything; `build-assets.py avatars seam` builds
