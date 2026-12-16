@@ -10,7 +10,7 @@
    the table out still and skips the counting.
    ============================================================ */
 
-import { $, $$, el, clamp, reduced, tick, driftClouds, spring, step, arabize } from './util.js?v=20261217';
+import { $, $$, el, clamp, reduced, tick, driftClouds, spring, step, arabize } from './util.js?v=20261218';
 
 const DEAL = 150;            /* ms between one piece landing and the next */
 const BURST = ['var(--sun)', 'var(--ember)', 'var(--sun)', 'var(--sky)'];

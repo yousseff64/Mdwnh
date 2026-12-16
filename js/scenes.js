@@ -17,7 +17,7 @@
    still frame and nothing moves.
    ============================================================ */
 
-import { canvasDpr, clamp, driftClouds, el, reduced, tick } from './util.js?v=20261217';
+import { canvasDpr, clamp, driftClouds, el, reduced, tick } from './util.js?v=20261218';
 
 const TAU = Math.PI * 2;
 const rnd = (a, b) => a + Math.random() * (b - a);

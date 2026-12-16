@@ -232,10 +232,13 @@ spiral (turning on itself), and a short paragraph at the foot. `js/welcome.js`.
   (`build-assets.py puffs`), never a live `filter: blur`, and they carry
   no mask: plain pictures with a CSS drift. AV1 is used only where
   `mediaCapabilities` says it is decoded in hardware.
-- Over it there is no bar (`.nav--bare`, set by welcome.js): no glass,
-  no edge, just the white mark, links and button on the film, each with a
-  soft shadow. The client tried dark, green and white glass before this.
-  Never `logo-dark.webp` there, which carries the Latin name.
+- The bar over it is white glass with ink (`.nav--light`, set by
+  welcome.js), not dark and not green: the client tried both. Its logo is
+  the usual white mark darkened by a filter, never `logo-dark.webp`, which
+  carries the Latin name.
+  On a phone (900px and under) the bar is not shown over the welcome at
+  all: it stays tucked away there and comes back only below it (client).
+  The class is in index.html from the start so it never flashes in.
 
 ## The falling سراج section
 

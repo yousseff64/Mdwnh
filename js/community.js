@@ -12,7 +12,7 @@
    one still speaker, no drift, and reactions that only fade.
    ============================================================ */
 
-import { $, $$, el, reduced, tick, driftClouds, spring, step } from './util.js?v=20261217';
+import { $, $$, el, reduced, tick, driftClouds, spring, step } from './util.js?v=20261218';
 
 /* What each سراج says when the ring comes round to them. The blue سراج is
    sharing his screen and the studio's showreel is what is on it, so that

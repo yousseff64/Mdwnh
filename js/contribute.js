@@ -8,7 +8,7 @@
    up instead. Reduced motion keeps still cards and the poster.
    ============================================================ */
 
-import { $, $$, afterLoad, clamp, reduced, tick, driftClouds, spring, step } from './util.js?v=20261217';
+import { $, $$, afterLoad, clamp, reduced, tick, driftClouds, spring, step } from './util.js?v=20261218';
 
 export function initContribute() {
   const section = $('#contribute');

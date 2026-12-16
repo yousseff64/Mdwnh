@@ -14,7 +14,7 @@
      like the news below.
    ============================================================ */
 
-import { $, el, clamp, reduced, tick, spring, step, driftClouds } from './util.js?v=20261217';
+import { $, el, clamp, reduced, tick, spring, step, driftClouds } from './util.js?v=20261218';
 
 const PAPER = '#FBFAF9';
 
@@ -143,16 +143,16 @@ export function initWelcome() {
     });
   }
 
-  /* While the welcome is under the bar there is no bar: the white mark and
-     links stand on the film (.nav--bare), and the browser's own bar is
-     paper. Past it, both
+  /* While the welcome is under the bar, the bar is white glass with ink
+     on it (the CSS darkens the usual logo, so it stays the same mark), and
+     the browser's own bar is paper to match. Past it, both
      go back to the news's colours (js/hero.js sets the theme there). */
   function paintTheme() {
     const meta = document.querySelector('meta[name=theme-color]');
     const nav = $('#nav');
     new IntersectionObserver(([e]) => {
       const light = e.isIntersecting;
-      nav?.classList.toggle('nav--bare', light);
+      nav?.classList.toggle('nav--light', light);
       if (!meta) return;
       if (light) meta.setAttribute('content', PAPER);
       else if (news) meta.setAttribute('content', getComputedStyle(news).getPropertyValue('--tone-bg').trim() || PAPER);

@@ -4,10 +4,10 @@
    card grids.
    ============================================================ */
 
-import { STATS, SOCIALS } from './data.js?v=20261217';
-import { $, $$, el } from './util.js?v=20261217';
-import { statValue, readAt } from './live.js?v=20261217';
-import { initNavWorks } from './navworks.js?v=20261217';
+import { STATS, SOCIALS } from './data.js?v=20261218';
+import { $, $$, el } from './util.js?v=20261218';
+import { statValue, readAt } from './live.js?v=20261218';
+import { initNavWorks } from './navworks.js?v=20261218';
 
 /* --------------------------------------------------------------- nav --- */
 
