@@ -20,9 +20,9 @@
    scrolling row and none of the extras.
    ============================================================ */
 
-import { PROJECTS } from './data.js?v=20261216';
-import { $, clamp, driftClouds, el, reduced, tick, whileVisible } from './util.js?v=20261216';
-import { coverCard, initCovers, spring, step } from './cover.js?v=20261216';
+import { PROJECTS } from './data.js?v=20261217';
+import { $, afterLoad, clamp, driftClouds, el, reduced, tick, whileVisible } from './util.js?v=20261217';
+import { coverCard, initCovers, spring, step } from './cover.js?v=20261217';
 
 const SPEED = 42;       // px per second, rightwards
 const DECEL = 0.998;    // per ms, the rate iOS scroll views decelerate at
@@ -56,13 +56,39 @@ export function initMarquee() {
      length more, so every x in [0, unit) shows a full strip. */
   function fill() {
     track.replaceChildren(...set(false));
-    if (still) return;
-    track.append(...set(true));
-    const kids = track.children;
-    unit = Math.abs(kids[0].offsetLeft - kids[PROJECTS.length].offsetLeft);
-    while (track.offsetWidth < frame.clientWidth + unit + 2) track.append(...set(true));
+    if (!still) {
+      track.append(...set(true));
+      const kids = track.children;
+      unit = Math.abs(kids[0].offsetLeft - kids[PROJECTS.length].offsetLeft);
+      while (track.offsetWidth < frame.clientWidth + unit + 2) track.append(...set(true));
+    }
+    if (warm) fetchAll();
+  }
+
+  /* The covers are lazy in the markup, but the browser only fetches a lazy
+     picture once it is near the screen in both directions, and the strip
+     brings most of them in sideways: they were still blank when the reader
+     got there. So once the first screen has loaded (or the reader is two
+     screens away), all six are asked for and decoded ahead of time. The
+     repeats share the same six files, so they cost nothing more. */
+  let warm = false;
+  function fetchAll() {
+    warm = true;
+    for (const img of track.querySelectorAll('img')) {
+      if (img.loading !== 'eager') img.loading = 'eager';
+    }
+    [...track.children].slice(0, PROJECTS.length)
+      .forEach((a) => a.querySelector('img')?.decode?.().catch(() => {}));
   }
   fill();
+  afterLoad(() => warm || fetchAll(), 1200);
+  if (section) {
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (!warm) fetchAll();
+    }, { rootMargin: '200% 0px' }).observe(section);
+  }
 
   let rt;
   let lastW = frame.clientWidth;

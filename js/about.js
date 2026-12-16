@@ -7,7 +7,7 @@
    clouds.
    ============================================================ */
 
-import { $, afterLoad, driftClouds, norm, reduced, whileVisible } from './util.js?v=20261216';
+import { $, afterLoad, driftClouds, norm, reduced, whileVisible } from './util.js?v=20261217';
 
 export function initAbout() {
   const section = $('#about');
