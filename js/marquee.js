@@ -20,9 +20,9 @@
    scrolling row and none of the extras.
    ============================================================ */
 
-import { PROJECTS } from './data.js?v=20261218';
-import { $, afterLoad, clamp, driftClouds, el, reduced, tick, whileVisible } from './util.js?v=20261218';
-import { coverCard, initCovers, spring, step } from './cover.js?v=20261218';
+import { PROJECTS } from './data.js?v=20261219';
+import { $, afterLoad, clamp, driftClouds, el, reduced, tick, whileVisible } from './util.js?v=20261219';
+import { coverCard, initCovers, spring, step } from './cover.js?v=20261219';
 
 const SPEED = 42;       // px per second, rightwards
 const DECEL = 0.998;    // per ms, the rate iOS scroll views decelerate at

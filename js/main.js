@@ -1,14 +1,14 @@
-import { initWelcome } from './welcome.js?v=20261218';
-import { initHero } from './hero.js?v=20261218';
-import { initMarquee } from './marquee.js?v=20261218';
-import { initFall } from './fall.js?v=20261218';
-import { initAbout } from './about.js?v=20261218';
-import { initContribute } from './contribute.js?v=20261218';
-import { initWins } from './wins.js?v=20261218';
-import { initCommunity } from './community.js?v=20261218';
-import { initNav, initRails, initReveal, initCards, initFooter } from './ambient.js?v=20261218';
-import { afterLoad } from './util.js?v=20261218';
-import { paintLive } from './live.js?v=20261218';
+import { initWelcome } from './welcome.js?v=20261219';
+import { initHero } from './hero.js?v=20261219';
+import { initMarquee } from './marquee.js?v=20261219';
+import { initFall } from './fall.js?v=20261219';
+import { initAbout } from './about.js?v=20261219';
+import { initContribute } from './contribute.js?v=20261219';
+import { initWins } from './wins.js?v=20261219';
+import { initCommunity } from './community.js?v=20261219';
+import { initNav, initRails, initReveal, initCards, initFooter } from './ambient.js?v=20261219';
+import { afterLoad } from './util.js?v=20261219';
+import { paintLive } from './live.js?v=20261219';
 
 paintLive();         /* the numbers written into the copy, from assets/stats-data.js */
 initNav();

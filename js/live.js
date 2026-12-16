@@ -17,8 +17,8 @@
    from VIEWS in data.js.
    ============================================================ */
 
-import { VIEWS } from './data.js?v=20261218';
-import { arabize } from './util.js?v=20261218';
+import { VIEWS } from './data.js?v=20261219';
+import { arabize } from './util.js?v=20261219';
 
 const live = () => (typeof window !== 'undefined' && window.MDWNH_STATS) || {};
 
