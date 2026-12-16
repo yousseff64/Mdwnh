@@ -44,14 +44,5 @@ window.MDWNH_YT = [
     "link": "https://www.youtube.com/watch?v=tJfiXnSMD0c",
     "channelName": "مدونة ستوديو",
     "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
-  },
-  {
-    "videoId": "ftUknipRrKA",
-    "title": "تشويقة فلم غمام",
-    "published": "2026-01-29T12:50:18+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/ftUknipRrKA/hqdefault.jpg",
-    "link": "https://www.youtube.com/watch?v=ftUknipRrKA",
-    "channelName": "مدونة ستوديو",
-    "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
   }
 ];
