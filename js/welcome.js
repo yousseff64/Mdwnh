@@ -14,7 +14,7 @@
      like the news below.
    ============================================================ */
 
-import { $, el, clamp, reduced, tick, spring, step, driftClouds } from './util.js?v=20261219';
+import { $, el, clamp, reduced, tick, spring, step, driftClouds } from './util.js?v=20261220';
 
 const PAPER = '#FBFAF9';
 

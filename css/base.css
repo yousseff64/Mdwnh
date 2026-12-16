@@ -141,7 +141,9 @@ h1, h2, h3 {
   font-family: var(--body);
   font-size: var(--t-micro);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  /* no tracking: the eyebrows are Arabic, and Safari spaces Arabic letters
+     apart (breaking the joins) where Chrome quietly ignores it */
+  letter-spacing: 0;
   color: var(--ink-45);
   margin: 0 0 0.9rem;
   display: flex;
@@ -341,6 +343,9 @@ h1, h2, h3 {
 .railtext--start b { transform: translate(-50%, -50%) rotate(90deg); }
 .railtext--end b { transform: translate(-50%, -50%) rotate(-90deg); }
 .railtext[data-swap] b { opacity: 0; }
+/* the tracking is for the Latin: an Arabic run would come apart (Safari
+   applies letter-spacing to Arabic), so initRails wraps it in an <i> */
+.railtext i { font-style: normal; letter-spacing: 0; }
 
 @media (max-width: 1180px) { .railtext { display: none; } }
 

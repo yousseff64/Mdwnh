@@ -191,12 +191,10 @@ body.pp--painted {
 /* ---- the bar on a light world (القرد والغيلم) ----
    It keeps its white logo and ink like every other page, so the faint frost
    it wears before any scroll turns to the world's night glass instead. */
-@media (min-width: 901px) {
-  .pp--light .nav[data-on-tone]:not(.is-stuck) {
-    background: color-mix(in srgb, var(--nav-glass) 64%, transparent);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-  }
+.pp--light .nav[data-on-tone]:not(.is-stuck):not(.is-open) {
+  background: color-mix(in srgb, var(--nav-glass) 64%, transparent);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
 }
 
 /* =============================================================== hero === */

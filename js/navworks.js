@@ -20,8 +20,8 @@
    still goes to the section.
    ============================================================ */
 
-import { PROJECTS, PROJECT_PAGES } from './data.js?v=20261219';
-import { $, $$, clamp, el, spring, step, tick } from './util.js?v=20261219';
+import { PROJECTS, PROJECT_PAGES } from './data.js?v=20261220';
+import { $, $$, clamp, el, spring, step, tick } from './util.js?v=20261220';
 
 const HOME = 'SIX WORKS';
 

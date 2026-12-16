@@ -20,8 +20,8 @@
    scroll with a finger or a wheel, and nothing moves by itself.
    ============================================================ */
 
-import { STILLS } from './data.js?v=20261219';
-import { el, reduced, whileVisible } from './util.js?v=20261219';
+import { STILLS } from './data.js?v=20261220';
+import { el, reduced, whileVisible } from './util.js?v=20261220';
 
 const SPEED = 26;        // px per second, rightwards. Half the cover strip's.
 const DECEL = 0.998;     // per ms, the rate iOS scroll views decelerate at

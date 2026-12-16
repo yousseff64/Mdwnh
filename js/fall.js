@@ -22,8 +22,8 @@
    per frame.
    ============================================================ */
 
-import { COMMENTS } from './data.js?v=20261219';
-import { $, canvasDpr, clamp, el, lerp, lite, norm, reduced, whileVisible } from './util.js?v=20261219';
+import { COMMENTS } from './data.js?v=20261220';
+import { $, canvasDpr, clamp, el, lerp, lite, norm, reduced, whileVisible } from './util.js?v=20261220';
 
 const ATLAS = 'assets/fall/atlas.webp';
 const META = 'assets/fall/atlas.json';

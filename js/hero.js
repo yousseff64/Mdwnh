@@ -12,9 +12,9 @@
    deck moves on by itself, and the lit dot fills to show when.
    ============================================================ */
 
-import { NEWS, PROJECT_PAGES } from './data.js?v=20261219';
-import { $, afterLoad, driftClouds, el, lite, reduced } from './util.js?v=20261219';
-import { sceneCanvas, scenePiece, warmScene } from './scenes.js?v=20261219';
+import { NEWS, PROJECT_PAGES } from './data.js?v=20261220';
+import { $, afterLoad, driftClouds, el, lite, reduced } from './util.js?v=20261220';
+import { sceneCanvas, scenePiece, warmScene } from './scenes.js?v=20261220';
 
 const EASE = 'cubic-bezier(.22,.7,.24,1)';
 const SLIDE_MS = 720;

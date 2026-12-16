@@ -4,10 +4,10 @@
    card grids.
    ============================================================ */
 
-import { STATS, SOCIALS } from './data.js?v=20261219';
-import { $, $$, el } from './util.js?v=20261219';
-import { statValue, readAt } from './live.js?v=20261219';
-import { initNavWorks } from './navworks.js?v=20261219';
+import { STATS, SOCIALS } from './data.js?v=20261220';
+import { $, $$, el, reduced, spring, step, tick } from './util.js?v=20261220';
+import { statValue, readAt } from './live.js?v=20261220';
+import { initNavWorks } from './navworks.js?v=20261220';
 
 /* --------------------------------------------------------------- nav --- */
 
@@ -50,15 +50,61 @@ export function initNav() {
   addEventListener('scrolljump', () => { lastY = seenY = scrollY; });
   nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
 
-  burger.addEventListener('click', () => {
-    const open = nav.classList.toggle('is-open');
-    nav.classList.remove('is-hidden');
+  /* On a phone the bar is a pill holding the logo and one button. Pressing
+     it grows the pill down over the links: one spring (--o, 0 to 1) drives
+     the pill's height, the button's two lines turning into a cross, and
+     each link's arrival. A press mid flight turns it around with its
+     speed kept. The links stay out of reach (.is-menu off) while it is
+     shut, so Tab never walks into a closed menu. */
+  const list = $('#navLinks');
+  const phone = matchMedia('(max-width: 900px)');
+  $$(':scope > li', list).forEach((li, i) => li.style.setProperty('--i', i));
+  const o = spring(0.42, 0.86);
+  let stop = null;
+  let last = 0;
+  const loop = (t) => {
+    const dt = last ? Math.min((t - last) / 1000, 1 / 30) : 0;
+    last = t;
+    const live = step(o, dt);
+    nav.style.setProperty('--o', o.x.toFixed(4));
+    if (live) return;
+    stop(); stop = null; last = 0;
+    if (!o.to) nav.classList.remove('is-menu');
+  };
+  const menu = (open, { focus = false } = {}) => {
+    if (open === nav.classList.contains('is-open')) return;
+    nav.classList.toggle('is-open', open);
     burger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      nav.classList.remove('is-hidden');
+      nav.classList.add('is-menu');
+      nav.style.setProperty('--fold', `${list.offsetHeight}px`);
+    }
+    /* opening may bounce a touch; closing settles without one, so the
+       pill never dips under its own height */
+    o.c = (4 * Math.PI * (open ? 0.86 : 1)) / 0.42;
+    o.to = open ? 1 : 0;
+    if (reduced.matches || !phone.matches) {
+      o.x = o.to; o.v = 0;
+      nav.style.setProperty('--o', o.to);
+      if (!open) nav.classList.remove('is-menu');
+    } else if (!stop) stop = tick(loop);
+    if (!open && focus) burger.focus();
+  };
+  burger.addEventListener('click', () => menu(!nav.classList.contains('is-open')));
+  links.forEach((a) => a.addEventListener('click', () => menu(false)));
+  /* a press anywhere off the pill, Escape, or the screen growing past a
+     phone's width all fold it back */
+  document.addEventListener('pointerdown', (e) => {
+    if (nav.classList.contains('is-open') && !nav.contains(e.target)) menu(false);
   });
-  links.forEach((a) => a.addEventListener('click', () => {
-    nav.classList.remove('is-open');
-    burger.setAttribute('aria-expanded', 'false');
-  }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) menu(false, { focus: nav.contains(document.activeElement) });
+  });
+  phone.addEventListener('change', () => menu(false));
+  addEventListener('resize', () => {
+    if (nav.classList.contains('is-open')) nav.style.setProperty('--fold', `${list.offsetHeight}px`);
+  }, { passive: true });
 
   /* The bar keeps one look: the white logo and white ink from the first
      screen. Only its glass follows the block passing under it: that
@@ -93,6 +139,12 @@ export function initNav() {
 
 /* ------------------------------------------------------------- rails --- */
 
+/* Latin runs keep the rail's tracking; Arabic runs go in an <i> that has
+   none, or Safari spaces their letters apart and breaks the joins */
+const tracked = (text) => text.split(/([\u0600-\u06FF][\u0600-\u06FF\s]*[\u0600-\u06FF]|[\u0600-\u06FF])/)
+  .filter(Boolean)
+  .map((run) => (/[\u0600-\u06FF]/.test(run) ? el('i', {}, run) : run));
+
 export function initRails() {
   const start = $('#railStart');
   const end = $('#railEnd');
@@ -106,7 +158,7 @@ export function initRails() {
     rail.dataset.text = text;
     rail.dataset.swap = '';
     setTimeout(() => {
-      rail.querySelector('b').textContent = text;
+      rail.querySelector('b').replaceChildren(...tracked(text));
       rail.style.setProperty('--rail-ink', ink);
       delete rail.dataset.swap;
     }, 240);

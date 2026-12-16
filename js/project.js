@@ -7,13 +7,13 @@
    the same id.
    ============================================================ */
 
-import { PROJECTS, PROJECT_PAGES, STATS_AS_OF } from './data.js?v=20261219';
-import { $, arabize, clamp, el, reduced, tick, whileVisible } from './util.js?v=20261219';
-import { initNav, initRails, initReveal, initFooter } from './ambient.js?v=20261219';
-import { coverCard, initCovers } from './cover.js?v=20261219';
-import { dressHero, sceneCanvas } from './scenes.js?v=20261219';
-import { stillsStrip } from './stills.js?v=20261219';
-import { backdrop } from './backdrop.js?v=20261219';
+import { PROJECTS, PROJECT_PAGES, STATS_AS_OF } from './data.js?v=20261220';
+import { $, arabize, clamp, el, reduced, tick, whileVisible } from './util.js?v=20261220';
+import { initNav, initRails, initReveal, initFooter } from './ambient.js?v=20261220';
+import { coverCard, initCovers } from './cover.js?v=20261220';
+import { dressHero, sceneCanvas } from './scenes.js?v=20261220';
+import { stillsStrip } from './stills.js?v=20261220';
+import { backdrop } from './backdrop.js?v=20261220';
 
 const asked = new URLSearchParams(location.search).get('id');
 const id = PROJECT_PAGES[asked] ? asked : PROJECTS[0].id;

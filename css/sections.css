@@ -33,13 +33,6 @@
   background: color-mix(in srgb, var(--nav-glass, #0b0b12) var(--nav-mix, 62%), transparent);
   box-shadow: 0 1px 0 #ffffff1f;
 }
-@media (max-width: 900px) {
-  .nav[data-on-tone] .nav__links {
-    background: color-mix(in srgb, var(--nav-glass, #0b0b12) 92%, #000);
-  }
-  .nav[data-on-tone] .nav__links a { color: #fff; }
-}
-
 .nav__logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
 .nav__logo img { height: 2.1rem; width: auto; }
 
@@ -80,14 +73,33 @@
   display: none;
   flex: none;
   width: 2.75rem; height: 2.75rem;
-  border: var(--hair) solid currentColor;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--nav-ink, var(--ink));
   cursor: pointer;
   align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 200ms ease, scale 180ms cubic-bezier(.2,.8,.2,1);
 }
-.nav__burger span { display: block; width: 1.05rem; height: 2px; background: currentColor; box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
+@media (hover: hover) {
+  .nav__burger:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+}
+/* the press lands at once, before the menu has moved */
+.nav__burger:active { scale: 0.9; background: color-mix(in srgb, currentColor 16%, transparent); }
+/* two lines that turn into a cross on the menu's own spring (--o) */
+.nav__burger span { position: relative; display: block; width: 1.15rem; height: 2px; }
+.nav__burger span::before,
+.nav__burger span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+.nav__burger span::before { translate: 0 calc((1 - var(--o, 0)) * -3.5px); rotate: calc(var(--o, 0) * 45deg); }
+.nav__burger span::after { translate: 0 calc((1 - var(--o, 0)) * 3.5px); rotate: calc(var(--o, 0) * -45deg); }
 
 /* Wide screens: a floating capsule instead of a full width bar. It covers
    only what it holds, and the page runs edge to edge around it. */
@@ -131,27 +143,80 @@
   .nav.is-hidden { translate: none; opacity: 0; pointer-events: none; }
 }
 
+/* Phones: the same floating capsule, holding only the logo and one
+   button. Pressing it grows the pill down over the links (initNav): its
+   height follows the spring (--o) over the list's measured height
+   (--fold), and the radius stays put, so the pill opens into a rounded
+   card without changing its corners. */
 @media (max-width: 900px) {
-  .nav__links {
-    position: fixed;
-    inset: 0 0 auto;
-    padding: 5.25rem var(--gutter) 2rem;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.4rem;
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: 0 24px 60px -30px #0006;
-    transform: translateY(-102%);
-    transition: transform 380ms cubic-bezier(.2,.7,.3,1);
+  .nav {
+    --row: 3.4rem;
+    inset-block-start: calc(env(safe-area-inset-top, 0px) + 0.6rem);
+    inset-inline: 0.75rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: var(--row) auto;
+    align-items: center;
+    align-content: start;
+    gap: 0;
+    padding: 0 0.325rem;
+    padding-inline-start: 1.1rem;
+    height: max(var(--row), calc(var(--row) + var(--fold, 0px) * var(--o, 0)));
+    overflow: hidden;
+    border-radius: calc(var(--row) / 2);
   }
-  .nav__links a { color: var(--ink); font-size: 1.35rem; font-family: var(--display); font-weight: 700; }
-  .nav.is-open .nav__links { transform: none; }
-  /* above the open panel, so the burger that opened it can close it */
-  .nav__logo, .nav__burger { position: relative; z-index: 1; }
-  /* far side of the bar from the logo */
-  .nav__burger { display: inline-flex; margin-inline-start: auto; }
+  /* before any scroll: a faint frost, so it still reads as one object */
+  .nav[data-on-tone]:not(.is-stuck) {
+    background: #ffffff14;
+    box-shadow: inset 0 0 0 1px #ffffff29;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .nav.is-stuck { box-shadow: 0 0 0 1px var(--ink-12), 0 14px 34px -22px #0007; }
+  .nav[data-on-tone].is-stuck { box-shadow: inset 0 0 0 1px #ffffff1f, 0 14px 34px -22px #000a; }
+  /* open, the glass thickens so the links read over anything */
+  .nav.is-open { background: color-mix(in srgb, var(--paper) 94%, transparent); }
+  .nav[data-on-tone].is-open {
+    background: color-mix(in srgb, var(--nav-glass, #0b0b12) 86%, transparent);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+  }
+
+  .nav__logo { justify-self: start; }
+  .nav__logo img { height: 1.75rem; }
+  .nav__burger { display: inline-flex; }
   .nav__cta { display: none; }
+
+  .nav__links {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.1rem;
+    margin: 0;
+    margin-inline-start: -0.775rem;
+    padding: 0.25rem 0 0.75rem;
+    visibility: hidden;
+  }
+  .nav.is-menu .nav__links { visibility: visible; }
+  /* each link takes its own slice of the spring, in reading order */
+  .nav__links > li {
+    --in: clamp(0, var(--o, 0) * 2.2 - var(--i, 0) * 0.16, 1);
+    opacity: var(--in);
+    translate: 0 calc((1 - var(--in)) * -0.6rem);
+  }
+  .nav__links a {
+    display: block;
+    padding: 0.65rem 0.8rem;
+    border-radius: 1rem;
+    font-size: 1.2rem;
+    font-family: var(--display);
+    font-weight: 700;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 300ms ease, background 200ms ease;
+  }
+  .nav__links a::after { content: none; }
+  .nav__links a:active { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .nav__links a[aria-current='true'] { background: color-mix(in srgb, currentColor 14%, transparent); }
 }
 
 /* ---- the أعمالنا shelf (js/navworks.js) ----
@@ -538,8 +603,9 @@
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   box-shadow: 0 1px 0 var(--ink-12);
 }
-@media (min-width: 901px) {
-  .nav[data-on-tone].nav--light { box-shadow: 0 0 0 1px #ffffff99, 0 14px 34px -22px #0006; }
+.nav[data-on-tone].nav--light { box-shadow: 0 0 0 1px #ffffff99, 0 14px 34px -22px #0006; }
+@media (max-width: 900px) {
+  .nav[data-on-tone].nav--light.is-open { background: color-mix(in srgb, var(--paper) 92%, transparent); }
 }
 /* On a phone the first screen has no bar at all (the client's call): it
    stays tucked away while the welcome is under it, and only the page below
@@ -2793,6 +2859,7 @@
    above would leave the ink black on black */
 .lite .nav[data-on-tone].nav--light { background: color-mix(in srgb, var(--paper) 94%, transparent); }
 .lite .nav.is-stuck:not([data-on-tone]) { background: color-mix(in srgb, var(--paper) 96%, transparent); }
+.lite .nav[data-on-tone].is-open:not(.nav--light) { background: color-mix(in srgb, var(--nav-glass, #0b0b12) 96%, #000); }
 .lite .navworks { background: color-mix(in srgb, var(--nav-glass, #0b0b12) 96%, #000); }
 .lite .news__chip { background: #000000a6; }
 .lite .voices__veil i { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -139,7 +139,6 @@ body {
   flex: none;
   font-size: var(--t-micro);
   font-weight: 500;
-  letter-spacing: 0.1em;
   color: var(--ink-45);
 }
 .book__line {
