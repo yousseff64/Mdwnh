@@ -135,6 +135,36 @@ project page costs 30 to 100 KB on a phone (the `-sm.webp` twin) and up to
 Never add a build step, a bundler, or a framework. The site is plain HTML, CSS
 and ES modules served statically from Firebase Hosting.
 
+## Keeping it smooth on a phone
+
+The client tests on a phone, and lag there was the main complaint of
+December 2026. These rules came out of fixing it; keep them.
+
+- **Per frame, move layers; never repaint.** Animate translate, rotate,
+  scale, transform and opacity only. A shadow, a filter value or a canvas
+  that changes every frame repaints on the main thread. Give anything that
+  moves every frame `will-change`, and only while it is near (`.is-live`).
+- **The clouds' drift is CSS** (`cloud-drift` and `cloud-tilt` in
+  base.css, staggered by `data-seed`; flips are `scale: -1 1`). A section
+  only calls `driftClouds(host)` (util.js) so the host carries `.is-live`
+  while it is near. No per-frame JavaScript for decoration.
+- **Loops far from the screen are paused.** js/main.js marks each block
+  near the screen `.is-near`, and base.css pauses every animation, pseudo
+  elements included, in the others. A new looping animation needs nothing
+  extra; one that must keep running off screen needs an exception there.
+- **Phones run in `lite`** (util.js): no layer blurs, no backdrop blurs.
+  A rule that styles a state must not be outranked by a `.lite` rule meant
+  for another (the white bar over the welcome turned black that way).
+- **Scroll handlers read `scrollY` in the event and write in a frame.**
+  Read later in a frame, after other code has written styles, it forces
+  an early restyle.
+- **Every local module import carries the same `?v=`** (`from
+  './util.js?v=20261216'`), in every module and in every page's
+  `modulepreload` and entry script. A module loaded at two addresses runs
+  twice, and a cached old module next to a new one can break the page.
+  Change the stamp everywhere at once (a one-line regex over js/*.js and
+  the HTML) whenever a module changes.
+
 ## Brand
 
 | Token | Value | Use |
@@ -220,13 +250,18 @@ change these without reading it:
   means moving these z-indexes with them.
 - **Only سراج escapes the clip.** Stars, the intro and the comment field live
   inside `.voices__clip` (`overflow: hidden`). His canvas is a sibling of that
-  clip and hangs `OVERHANG` pixels below the sticky stage.
+  clip. It is only his frame box (plus `MARGIN`), redrawn only when the frame
+  changes; his place, the camera shake and the tilt are a transform on it,
+  so it can hang below the sticky stage when he lands. Never go back to a
+  full screen canvas cleared every frame: that is what made this section
+  lag on phones.
 - **Inside the stage, three layers straddle him.** The blurred field
   (`.voices__field`, `2`) is under سراج (`6`). The featured comments
   (`.voices__front`, `7`, the `hi` rows in `data.js`) and the header
   (`.voices__intro`, `8`) are over him, so they stay readable on a phone
   where there is no room beside him. Keep featured to six or seven. His white
-  hairline (`.voices__rim`, overlay) is a second canvas directly under his.
+  hairline (`.voices__rim`, overlay) is a second canvas directly under his,
+  the same box with the same transform.
 - **The section folds after the landing.** Once he has landed and the pin has
   let go, `.voices` gets `.is-short` (one screen) at the next scroll pause,
   with the scroll corrected so nothing on screen moves. Everything in the loop

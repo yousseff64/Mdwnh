@@ -10,7 +10,7 @@
    rebuilds its clones on resize.
    ============================================================ */
 
-import { clamp, el, reduced, tick } from './util.js';
+import { clamp, el, reduced, tick } from './util.js?v=20261216';
 
 /* response in seconds, damping ratio. 1 settles with no overshoot. */
 export function spring(response, damping) {

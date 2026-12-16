@@ -12,9 +12,9 @@
    deck moves on by itself, and the lit dot fills to show when.
    ============================================================ */
 
-import { NEWS, PROJECT_PAGES } from './data.js';
-import { $, afterLoad, cloudDrift, el, lite, reduced, whileVisible } from './util.js';
-import { sceneCanvas, scenePiece, warmScene } from './scenes.js';
+import { NEWS, PROJECT_PAGES } from './data.js?v=20261216';
+import { $, afterLoad, driftClouds, el, lite, reduced } from './util.js?v=20261216';
+import { sceneCanvas, scenePiece, warmScene } from './scenes.js?v=20261216';
 
 const EASE = 'cubic-bezier(.22,.7,.24,1)';
 const SLIDE_MS = 720;
@@ -172,8 +172,7 @@ export function initHero() {
 
   if (!reduced.matches) {
     /* the clouds only drift while the hero is anywhere near the screen */
-    whileVisible(stage, cloudDrift(cloudHost));
-    whileVisible(stage, cloudDrift(frontHost));
+    driftClouds(stage);
 
     /* The lit dot fills over a few seconds (CSS) and the deck moves on when
        it is full. Pointing at the hero, focusing inside it, or scrolling it
@@ -394,7 +393,6 @@ function buildClouds(item, layer = 'clouds') {
       style: `top:${c.y}%;left:${c.x}%;width:min(${(c.s * 20).toFixed(1)}rem, ${(c.s * 38).toFixed(1)}vw);`
            + `filter:blur(${c.b}px);--cloud-color:${item.tone.cloud};`
            + `opacity:${0.92 - c.b * 0.035};`
-           + `transform:${c.f ? 'scaleX(-1)' : 'none'};`
     }));
   });
   return set;

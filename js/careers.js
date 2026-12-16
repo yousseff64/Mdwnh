@@ -16,8 +16,8 @@
    movement.
    ============================================================ */
 
-import { $, $$, el, reduced, tick, spring, step, arabize } from './util.js';
-import { initNav } from './ambient.js?v=2';
+import { $, $$, el, reduced, tick, spring, step, arabize } from './util.js?v=20261216';
+import { initNav } from './ambient.js?v=20261216';
 
 const ENDPOINT = 'https://mdwnh-presence.yosefbore3y.workers.dev/join';
 const MAIL = 'contact@mdwn.studio';

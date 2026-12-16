@@ -4,10 +4,10 @@
    card grids.
    ============================================================ */
 
-import { STATS, SOCIALS } from './data.js';
-import { $, $$, el } from './util.js';
-import { statValue, readAt } from './live.js';
-import { initNavWorks } from './navworks.js';
+import { STATS, SOCIALS } from './data.js?v=20261216';
+import { $, $$, el } from './util.js?v=20261216';
+import { statValue, readAt } from './live.js?v=20261216';
+import { initNavWorks } from './navworks.js?v=20261216';
 
 /* --------------------------------------------------------------- nav --- */
 
@@ -21,20 +21,33 @@ export function initNav() {
      pixels of slack keep trackpad jitter from flickering it. It stays while
      the phone menu is open or a keyboard user is inside it. */
   let lastY = scrollY;
+  let stuck = null;
+  let seenY = scrollY;
   const onScroll = () => {
-    const y = scrollY;
-    nav.classList.toggle('is-stuck', y > 24);
+    const y = seenY;
+    /* only touch the classes when they change: each write restyles the bar */
+    if (stuck !== y > 24) nav.classList.toggle('is-stuck', stuck = y > 24);
     if (Math.abs(y - lastY) < 6) return;
     const down = y > lastY;
     lastY = y;
     const keep = !down || y < 160 || nav.classList.contains('is-open') || nav.querySelector(':focus-visible');
-    nav.classList.toggle('is-hidden', !keep);
+    if (nav.classList.contains('is-hidden') === !!keep) nav.classList.toggle('is-hidden', !keep);
   };
   onScroll();
-  addEventListener('scroll', onScroll, { passive: true });
+  /* Once a frame at most, however often the phone fires scroll. The
+     position is read in the event itself, where it is free: read later in
+     the frame, after other scripts have written styles, it would force the
+     browser to restyle the page early just to answer. */
+  let queued = false;
+  addEventListener('scroll', () => {
+    seenY = scrollY;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; onScroll(); });
+  }, { passive: true });
   /* a script moved the page to keep the view still (the voices fold): that
      is not the reader scrolling up, so just resync instead of reacting */
-  addEventListener('scrolljump', () => { lastY = scrollY; });
+  addEventListener('scrolljump', () => { lastY = seenY = scrollY; });
   nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
 
   burger.addEventListener('click', () => {

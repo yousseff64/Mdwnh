@@ -17,7 +17,7 @@
    in the room instead of on top of it.
    ============================================================ */
 
-import { el, reduced } from './util.js';
+import { el, reduced } from './util.js?v=20261216';
 
 const PHONE = '(max-aspect-ratio: 4/5)';
 const TALL = 9 / 16;

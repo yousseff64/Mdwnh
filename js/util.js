@@ -145,29 +145,21 @@ export function step(s, dt) {
    on every frame and runs out of room for the ones that matter. The class
    lands a third of a screen early, so nothing is promoted mid motion. */
 export function whileVisible(target, fn, margin = '35% 0px') {
+  let on = false;
   let stop = null;
   new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !stop) { target.classList.add('is-live'); stop = tick(fn); }
-    else if (!entry.isIntersecting && stop) { stop(); stop = null; target.classList.remove('is-live'); }
+    if (entry.isIntersecting === on) return;
+    on = entry.isIntersecting;
+    target.classList.toggle('is-live', on);
+    if (!fn) return;
+    if (on) stop = tick(fn);
+    else { stop(); stop = null; }
   }, { rootMargin: margin }).observe(target);
 }
 
-/* Each cloud keeps its own slow shake so a layer never looks pasted on.
-   Returns a ticker job. `host` is re-queried every frame because the hero
-   swaps its clouds out from under it. */
-export function cloudDrift(host) {
-  return (t) => {
-    const s = t * 0.001;
-    for (const cloud of host.querySelectorAll('.cloud')) {
-      const k = +cloud.dataset.seed || 0;
-      const x = Math.sin(s * 0.34 + k * 1.7) * (5 + k * 0.9);
-      const y = Math.cos(s * 0.27 + k * 2.3) * (4 + k * 0.7);
-      const r = Math.sin(s * 0.19 + k) * 0.7;
-      const flip = cloud.dataset.flip ? ' scaleX(-1)' : '';
-      cloud.style.transform = `translate3d(${x}px,${y}px,0) rotate(${r}deg)${flip}`;
-    }
-  };
-}
+/* The clouds' drift is CSS (base.css): it only needs the host to carry
+   `.is-live` while it is near, and no work at all per frame. */
+export const driftClouds = (target, margin) => whileVisible(target, null, margin);
 
 /* Arabic-Indic digits, because the rest of the page is set in them. */
 const AR = '٠١٢٣٤٥٦٧٨٩';

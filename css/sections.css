@@ -442,6 +442,7 @@
 
 /* Physical sides, as the composition was drawn: the sparkles high on the
    left, rocking a little; the spiral low on the right, turning on itself. */
+.js-near .welcome:not(.is-near) :is(.welcome__sparkles, .welcome__spiral) { animation-play-state: paused; }
 .welcome__sparkles,
 .welcome__spiral {
   position: absolute;
@@ -614,6 +615,8 @@
     .seam__puff { animation-name: welcome-puff; }
     .welcome__sparkles { animation: welcome-rock 6.5s ease-in-out infinite alternate, welcome-mark linear both; }
     .welcome__spiral { animation: welcome-turn 22s linear infinite, welcome-mark linear both; }
+    /* far down the page, the marks stop turning; the fall stays on the scroll */
+    .js-near .welcome:not(.is-near) :is(.welcome__sparkles, .welcome__spiral) { animation-play-state: paused, running; }
     .welcome__sparkles,
     .welcome__spiral {
       animation-timeline: auto, --welcome;
@@ -819,22 +822,26 @@
   border-radius: clamp(14px, 1.5vw, 22px);
   overflow: hidden;
   border: var(--hair) solid color-mix(in srgb, var(--tone-ink) 42%, transparent);
-  box-shadow: 0 0 0 0 transparent;
-  /* A shadow cannot be moved by the compositor, so every change repaints
-     the card. Stepped at 20 a second the hue still glides (each step is a
-     sliver of colour) and the card repaints a third as often. */
-  animation: cardglow 9s steps(45) infinite;
+  box-shadow: 0 30px 80px -40px #000a;
   will-change: transform, opacity;
+}
+/* The coloured glow round the card lives on the track, under the cards,
+   and cycles its hue with a filter. A shadow that changes colour repaints
+   the whole card, art and all, every step; a hue turn on a layer of its
+   own is work for the compositor alone. */
+.news__track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: clamp(14px, 1.5vw, 22px);
+  box-shadow: 0 0 42px -6px #F5654966;
+  pointer-events: none;
+  animation: cardglow 9s linear infinite;
 }
 .news__slide.is-out { position: absolute; inset: 0; }
 
-@keyframes cardglow {
-  0%   { box-shadow: 0 30px 80px -40px #000a, 0 0 42px -6px #F5654966; }
-  25%  { box-shadow: 0 30px 80px -40px #000a, 0 0 42px -6px #F7D03866; }
-  50%  { box-shadow: 0 30px 80px -40px #000a, 0 0 42px -6px #45C4B966; }
-  75%  { box-shadow: 0 30px 80px -40px #000a, 0 0 42px -6px #0084C166; }
-  100% { box-shadow: 0 30px 80px -40px #000a, 0 0 42px -6px #F5654966; }
-}
+@keyframes cardglow { to { filter: hue-rotate(360deg); } }
 
 .news__art { width: 100%; aspect-ratio: 1448 / 814; object-fit: cover; }
 
@@ -945,6 +952,7 @@
   .news__nav--next { inset-inline-end: -0.5rem; }
   /* every card as tall as the tallest (hero.js level), the spare room
      shared round the copy */
+  .news__track::before { border-radius: 14px; }
   .news__slide { border-radius: 14px; background: #12121a; min-height: var(--slide-h, 0px); display: flex; flex-direction: column; }
   .news__slide .news__body { flex: 1; align-content: center; }
   .news__body {
@@ -961,7 +969,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .news__title, .news__head .eyebrow { animation: none; }
+  .news__title, .news__head .eyebrow, .news__track::before { animation: none; }
   .news__track, .news__clouds, .news__front, .news__worlds, .news__bg { transform: none; translate: none; }
   /* no sweep here: the paintings just change places */
   .news__bg { transition: opacity 400ms ease; will-change: auto; }
@@ -1075,7 +1083,6 @@
    of the art column, so they shrink with the cast instead of with the
    window. */
 .about .cloud { --cloud-color: #fff; z-index: 2; filter: blur(var(--blur, 0px)); }
-.about .cloud[data-flip] { transform: scaleX(-1); }
 .about__cloud--a { inset-block-start: -10%; inset-inline-end: -30%; width: 43%; }
 .about__cloud--b { inset-block-start: 46%;  inset-inline-end: -38%; width: 53%; }
 .about__cloud--c { inset-block-start: 24%;  inset-inline-start: -3%; width: 25%; }
@@ -1468,6 +1475,9 @@
              rotateY(calc(var(--tx) * var(--h) * 10deg));
 }
 .prize__photo img { border-radius: 3.6cqw; }
+/* the glare only answers a hovering pointer; a touch screen never shows
+   it, so it does not keep a blend mode on the photo either */
+@media (hover: none) { .prize__glare { display: none; } }
 .prize__glare {
   position: absolute;
   inset: 1.5cqw;
@@ -1607,7 +1617,7 @@
 }
 
 /* the house cloud, twice behind the table and three times in front of it.
-   Drift is transform (util.js), the entrance is translate. */
+   Drift is transform and rotate (base.css), the entrance is translate. */
 .prize .cloud {
   --cloud-color: #fff;
   filter: blur(var(--blur, 0px)) drop-shadow(0 0.6cqw 0.9cqw #c9a14a38);
@@ -1852,6 +1862,9 @@
   pointer-events: none;
   will-change: transform;
 }
+/* Both canvases are his frame box only, moved and tilted by js/fall.js
+   with a transform. */
+
 /* His white hairline, directly under him. Overlay, so where it crosses stars
    and cards it lifts them instead of drawing a flat line over them. The stage
    is its own stacking context, so over empty sky there is nothing to blend
@@ -1889,6 +1902,9 @@
    would buy a standing layer for something that does not animate. */
 .voices.is-live .vcomment,
 .voices.is-live .vmsg { will-change: transform; }
+/* the header fades every frame of the fall's start: its own layers, so
+   that is a fade and not a repaint of the words */
+.voices.is-live .voices__intro > :not(.voices__veil) { will-change: opacity; }
 .vcomment.is-hi {
   background: #1a1a25c7;
   -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -2509,7 +2525,9 @@
   transition: opacity 160ms ease, scale 240ms cubic-bezier(.3,1.4,.5,1);
 }
 .tile.is-talking .tile__av::after { opacity: 1; scale: 1; animation: talk 700ms ease-in-out infinite alternate; }
-@keyframes talk { to { box-shadow: 0 0 0 5px #3ad07ab3; } }
+/* the ring breathes by scale and opacity: a shadow that grows would
+   repaint every frame */
+@keyframes talk { from { scale: 1; opacity: 1; } to { scale: 1.07; opacity: 0.7; } }
 
 .tile__mute {
   position: absolute;
@@ -2687,7 +2705,6 @@
   width: auto;
   height: calc(var(--s, 1) * 150%);
 }
-.pfoot__clouds--bank .cloud[data-flip] { transform: scaleX(-1); }
 .pfoot__clouds--bank .cloud.is-back { --cloud-color: color-mix(in srgb, var(--foot-bg) 62%, #4aa9e0); }
 .pfoot__mark { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .pfoot__mark img { position: absolute; left: 50%; bottom: -14%; width: min(64rem, 120vw); translate: -50% 0; opacity: 0.045; }
@@ -2759,10 +2776,15 @@
   backdrop-filter: none !important;
 }
 .lite .nav[data-on-tone].is-stuck { background: color-mix(in srgb, var(--nav-glass, #0b0b12) 92%, transparent); }
+/* over the welcome the bar is white with ink on it: lite's night glass
+   above would leave the ink black on black */
+.lite .nav[data-on-tone].nav--light { background: color-mix(in srgb, var(--paper) 94%, transparent); }
 .lite .nav.is-stuck:not([data-on-tone]) { background: color-mix(in srgb, var(--paper) 96%, transparent); }
 .lite .navworks { background: color-mix(in srgb, var(--nav-glass, #0b0b12) 96%, #000); }
 .lite .news__chip { background: #000000a6; }
 .lite .voices__veil i { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* with no backdrop blur the other two layers are empty masked boxes */
+.lite .voices__veil i:nth-child(n + 2) { display: none; }
 .lite .voices__veil i:nth-child(1) { background: radial-gradient(closest-side, #0b0b12f0 45%, #0b0b1200); }
 .lite .vcomment.is-hi,
 .lite .vmsg.is-hi { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -14,7 +14,7 @@
      like the news below.
    ============================================================ */
 
-import { $, el, clamp, reduced, tick, spring, step } from './util.js';
+import { $, el, clamp, reduced, tick, spring, step, driftClouds } from './util.js?v=20261216';
 
 const PAPER = '#FBFAF9';
 
@@ -86,10 +86,7 @@ export function initWelcome() {
     sink();
   }
   /* the clouds' own slow drift is CSS; it only runs while they are near */
-  if (seam) {
-    new IntersectionObserver(([e]) => seam.classList.toggle('is-live', e.isIntersecting),
-      { rootMargin: '20% 0px' }).observe(seam);
-  }
+  if (seam) driftClouds(seam, '20% 0px');
 
   /* ---- the room: the pointer, on springs ---- */
   if (!matchMedia('(pointer: fine)').matches) return;

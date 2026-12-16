@@ -20,9 +20,9 @@
    scrolling row and none of the extras.
    ============================================================ */
 
-import { PROJECTS } from './data.js';
-import { $, clamp, cloudDrift, el, reduced, tick, whileVisible } from './util.js';
-import { coverCard, initCovers, spring, step } from './cover.js';
+import { PROJECTS } from './data.js?v=20261216';
+import { $, clamp, driftClouds, el, reduced, tick, whileVisible } from './util.js?v=20261216';
+import { coverCard, initCovers, spring, step } from './cover.js?v=20261216';
 
 const SPEED = 42;       // px per second, rightwards
 const DECEL = 0.998;    // per ms, the rate iOS scroll views decelerate at
@@ -102,7 +102,7 @@ export function initMarquee() {
 
   if (still) return;
 
-  whileVisible(section, cloudDrift($('#workSky')));
+  driftClouds(section);
 
   /* ---- cruise ---- */
   let vel = SPEED;

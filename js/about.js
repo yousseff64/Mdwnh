@@ -7,7 +7,7 @@
    clouds.
    ============================================================ */
 
-import { $, afterLoad, cloudDrift, norm, reduced, whileVisible } from './util.js';
+import { $, afterLoad, driftClouds, norm, reduced, whileVisible } from './util.js?v=20261216';
 
 export function initAbout() {
   const section = $('#about');
@@ -15,7 +15,7 @@ export function initAbout() {
   const video = $('#aboutVideo');
   if (!section || !art || !video || reduced.matches) return;
 
-  whileVisible(section, cloudDrift(section));
+  driftClouds(section);
 
   /* On a phone the news block is only half a screen, so the cast shows
      before the reader has asked for it. It waits under a blue fog, blurred

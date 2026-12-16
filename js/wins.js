@@ -10,7 +10,7 @@
    the table out still and skips the counting.
    ============================================================ */
 
-import { $, $$, el, clamp, reduced, tick, whileVisible, cloudDrift, spring, step, arabize } from './util.js';
+import { $, $$, el, clamp, reduced, tick, driftClouds, spring, step, arabize } from './util.js?v=20261216';
 
 const DEAL = 150;            /* ms between one piece landing and the next */
 const BURST = ['var(--sun)', 'var(--ember)', 'var(--sun)', 'var(--sky)'];
@@ -232,5 +232,5 @@ export function initWins() {
   const r = rig();
   initStats(r, section);
   initTable(r, stage);
-  whileVisible(stage, cloudDrift(stage));
+  driftClouds(stage);
 }

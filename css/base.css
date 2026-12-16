@@ -275,12 +275,37 @@ h1, h2, h3 {
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   pointer-events: none;
+  /* Each cloud keeps its own slow drift so a layer never looks pasted on:
+     a sway on transform and a tilt on rotate, at periods that never line
+     up, so the path does not visibly repeat. Pure CSS, so the compositor
+     runs it and a phone's main thread never hears about it. Paused until
+     its section is near (`.is-live`, js/util.js). */
+  animation:
+    cloud-drift var(--drift, 21s) ease-in-out var(--drift-at, 0s) infinite alternate paused,
+    cloud-tilt calc(var(--drift, 21s) * 1.55) ease-in-out var(--drift-at, 0s) infinite alternate paused;
 }
-/* Only the clouds in a section whose drift is actually running get a layer
-   (js/util.js sets `.is-live`). A still cloud is one masked rectangle and
-   needs nothing; forty promoted ones down the page cost a phone every
-   frame, everywhere. */
-.is-live .cloud { will-change: transform; }
+/* flipped with `scale`, so the drift's transform never undoes it */
+.cloud[data-flip] { scale: -1 1; }
+/* Only the clouds in a section that is near get a layer and a running
+   drift. A still cloud is one masked rectangle and needs nothing; forty
+   promoted ones down the page cost a phone every frame, everywhere. */
+.is-live .cloud { will-change: transform; animation-play-state: running; }
+@keyframes cloud-drift {
+  from { transform: translate(calc(var(--sway, 8px) * -1), calc(var(--sway, 8px) * 0.6)); }
+  50%  { transform: translate(calc(var(--sway, 8px) * 0.3), calc(var(--sway, 8px) * -0.7)); }
+  to   { transform: translate(var(--sway, 8px), calc(var(--sway, 8px) * 0.35)); }
+}
+@keyframes cloud-tilt { from { rotate: -0.6deg; } to { rotate: 0.6deg; } }
+/* the seed staggers them: each its own period, phase and reach */
+.cloud[data-seed="1"] { --drift: 17s; --drift-at: -4s;  --sway: 6px; }
+.cloud[data-seed="2"] { --drift: 23s; --drift-at: -13s; --sway: 7px; }
+.cloud[data-seed="3"] { --drift: 19s; --drift-at: -8s;  --sway: 8px; }
+.cloud[data-seed="4"] { --drift: 26s; --drift-at: -2s;  --sway: 9px; }
+.cloud[data-seed="5"] { --drift: 21s; --drift-at: -17s; --sway: 10px; }
+.cloud[data-seed="6"] { --drift: 18s; --drift-at: -10s; --sway: 10px; }
+.cloud[data-seed="7"] { --drift: 24s; --drift-at: -6s;  --sway: 11px; }
+.cloud[data-seed="8"] { --drift: 20s; --drift-at: -15s; --sway: 12px; }
+.cloud[data-seed="9"] { --drift: 27s; --drift-at: -9s;  --sway: 13px; }
 
 /* --------------------------------------------------- vertical edge rails --- */
 
@@ -328,6 +353,14 @@ h1, h2, h3 {
   transition-delay: var(--rise-delay, 0ms);
 }
 [data-rise].is-in { opacity: 1; transform: none; }
+
+/* Far from the screen, every CSS loop in a block holds still (js/main.js
+   marks the blocks that are near). A running loop costs a restyle on every
+   frame the page draws, even one the GPU animates, and while the reader
+   scrolls the page draws every frame. Pseudo-elements are named too:
+   play state is not inherited. */
+.js-near main > :not(.welcome, .seam--welcome, .is-near) :is(*, *::before, *::after),
+.js-near body > footer:not(.is-near) :is(*, *::before, *::after) { animation-play-state: paused !important; }
 
 /* ------------------------------------------------------- reduced motion --- */
 

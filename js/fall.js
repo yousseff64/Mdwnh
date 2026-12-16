@@ -22,8 +22,8 @@
    per frame.
    ============================================================ */
 
-import { COMMENTS } from './data.js';
-import { $, canvasDpr, clamp, el, lerp, lite, norm, reduced, whileVisible } from './util.js';
+import { COMMENTS } from './data.js?v=20261216';
+import { $, canvasDpr, clamp, el, lerp, lite, norm, reduced, whileVisible } from './util.js?v=20261216';
 
 const ATLAS = 'assets/fall/atlas.webp';
 const META = 'assets/fall/atlas.json';
@@ -40,10 +40,14 @@ const IMPACT_FOOT = 0.71;
 const RIM = 1.2;
 const RING = Array.from({ length: 8 }, (_, j) => [Math.cos(j * Math.PI / 4), Math.sin(j * Math.PI / 4)]);
 
-/* The canvas hangs this far below the sticky stage so that, once he lands on
-   the seam, his hands and cap can still be painted over the section below
-   instead of being cut off at the canvas edge. */
-const OVERHANG = 200;
+/* His canvas is only his own frame box, plus this margin (css px) for the
+   hairline. It is redrawn only when the frame changes; where he is on
+   screen, the camera shake and the tilt are a transform on it, which the
+   compositor moves for nothing. (It used to be a full screen canvas,
+   cleared and redrawn every frame, and a phone could not keep up.) Being
+   a transformed box, it can hang below the sticky stage wherever he is,
+   so his hands and cap still paint over the section below when he lands. */
+const MARGIN = 4;
 
 const FRAME_END = 0.90;   // scroll fraction at which the fall frames run out
 const REST = 0.30;        // his resting height on screen while falling
@@ -81,8 +85,8 @@ export async function initFall() {
 
   /* the rim canvas, plus two scratch canvases rebuilt only when the frame
      changes: the current frame as a white silhouette, and that silhouette
-     already stamped round in its ring, so each paint blits the rim once
-     instead of eight times */
+     already stamped round in its ring, so the rim is blitted once instead
+     of eight times */
   const rim = pocket ? null : $('#voicesRim');
   const rctx = rim?.getContext('2d');
   if (pocket) $('#voicesRim')?.remove();
@@ -90,7 +94,12 @@ export async function initFall() {
   const sctx = sil.getContext('2d');
   const halo = document.createElement('canvas');
   const hctx = halo.getContext('2d');
-  let silFrame = -1;
+  let drawn = -1;       // the frame on the canvas now, -1 to force a redraw
+  let placed = '';      // the transform on the canvas now
+
+  let lastFlow = -1;    // the field's last scroll position, on a phone
+  let lastFade = '';
+  let lastStars = '';
 
   let dpr = 1;
   let vw = 0;
@@ -106,14 +115,15 @@ export async function initFall() {
     drawW = Math.min(vw * (vw < 760 ? 0.58 : 0.42), vh * 0.62, 540);
     drawH = drawW * (stageH / stageW);
     for (const c of rim ? [canvas, rim] : [canvas]) {
-      c.width = Math.round(vw * dpr);
-      c.height = Math.round((vh + OVERHANG) * dpr);
-      c.style.width = `${vw}px`;
-      c.style.height = `${vh + OVERHANG}px`;
+      c.width = Math.round((drawW + MARGIN * 2) * dpr);
+      c.height = Math.round((drawH + MARGIN * 2) * dpr);
+      c.style.width = `${drawW + MARGIN * 2}px`;
+      c.style.height = `${drawH + MARGIN * 2}px`;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     rctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    silFrame = -1;
+    drawn = -1;
+    lastFlow = -1;
     layout(cards, vw, vh, drawW, pocket);
   }
 
@@ -260,7 +270,11 @@ export async function initFall() {
     const rot = Math.sin(s * 0.77) * 1.15 * damp;
 
     paint(frame, (vw - drawW) / 2, y, sx, sy, rot);
-    stream(cards, flow, span, vh, reach, s, !pocket);
+    /* without the sway, the field only moves when the page does */
+    if (!pocket || flow !== lastFlow) {
+      lastFlow = flow;
+      stream(cards, flow, span, vh, reach, s, !pocket);
+    }
     /* the words and their frosted pool fade together; once gone the pool is
        hidden outright so its blurs stop costing anything */
     /* Folded, the header comes back as you head up through the section.
@@ -268,51 +282,58 @@ export async function initFall() {
     const fade = short
       ? Math.min(norm(rect.top, -0.3 * vh, -0.1 * vh), norm(rect.top - foldTop, 0, 0.2 * vh))
       : clamp(1 - b * 4, 0, 1);
-    intro.style.setProperty('--fade', fade.toFixed(3));
-    intro.style.visibility = fade > 0 ? '' : 'hidden';
-    starCanvas.style.transform = `translate3d(0, ${-flow * 0.055}px, 0)`;
+    const f3 = fade.toFixed(3);
+    if (f3 !== lastFade) {
+      lastFade = f3;
+      intro.style.setProperty('--fade', f3);
+      intro.style.visibility = fade > 0 ? '' : 'hidden';
+    }
+    const st = `translate3d(0, ${(-flow * 0.055).toFixed(1)}px, 0)`;
+    if (st !== lastStars) starCanvas.style.transform = lastStars = st;
   });
 
+  /* x, y: the top left of his frame box, stage-local. sx, sy, rot: the
+     camera shake. The box turns about its centre, as he always has. */
   function paint(i, x, y, sx, sy, rot) {
     const f = clamp(i, 0, last);
+    if (f !== drawn) {
+      draw(f);
+      drawn = f;
+    }
+    const tf = `translate3d(${(x + sx - MARGIN).toFixed(1)}px, ${(y + sy - MARGIN).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+    if (tf === placed) return;
+    placed = tf;
+    canvas.style.transform = tf;
+    if (rim) rim.style.transform = tf;
+  }
+
+  function draw(f) {
     const [fx, fy, fw, fh, ox, oy] = meta.frames[f];
     const k = drawW / stageW;
-    const dx = -drawW / 2 + ox * k;
-    const dy = -drawH / 2 + oy * k;
+    const dx = MARGIN + ox * k;
+    const dy = MARGIN + oy * k;
     const dw = fw * k;
     const dh = fh * k;
-    const cx = x + drawW / 2 + sx;
-    const cy = y + drawH / 2 + sy;
-    const turn = (rot * Math.PI) / 180;
+    const bw = drawW + MARGIN * 2;
+    const bh = drawH + MARGIN * 2;
 
-    ctx.clearRect(0, 0, vw, vh + OVERHANG);
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(turn);
+    ctx.clearRect(0, 0, bw, bh);
     ctx.drawImage(sheet, fx, fy, fw, fh, dx, dy, dw, dh);
-    ctx.restore();
 
     if (!rctx) return;
     const pad = Math.ceil(RIM * dpr);
-    if (silFrame !== f) {
-      /* resizing also resets the compositing mode for the next rebuild */
-      sil.width = Math.ceil(dw * dpr);
-      sil.height = Math.ceil(dh * dpr);
-      sctx.drawImage(sheet, fx, fy, fw, fh, 0, 0, sil.width, sil.height);
-      sctx.globalCompositeOperation = 'source-in';
-      sctx.fillStyle = '#fff';
-      sctx.fillRect(0, 0, sil.width, sil.height);
-      halo.width = sil.width + pad * 2;
-      halo.height = sil.height + pad * 2;
-      for (const [ux, uy] of RING) hctx.drawImage(sil, pad + ux * RIM * dpr, pad + uy * RIM * dpr);
-      silFrame = f;
-    }
-    rctx.clearRect(0, 0, vw, vh + OVERHANG);
-    rctx.save();
-    rctx.translate(cx, cy);
-    rctx.rotate(turn);
+    /* resizing also resets the compositing mode for the next rebuild */
+    sil.width = Math.ceil(dw * dpr);
+    sil.height = Math.ceil(dh * dpr);
+    sctx.drawImage(sheet, fx, fy, fw, fh, 0, 0, sil.width, sil.height);
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = '#fff';
+    sctx.fillRect(0, 0, sil.width, sil.height);
+    halo.width = sil.width + pad * 2;
+    halo.height = sil.height + pad * 2;
+    for (const [ux, uy] of RING) hctx.drawImage(sil, pad + ux * RIM * dpr, pad + uy * RIM * dpr);
+    rctx.clearRect(0, 0, bw, bh);
     rctx.drawImage(halo, dx - pad / dpr, dy - pad / dpr, halo.width / dpr, halo.height / dpr);
-    rctx.restore();
   }
 }
 
@@ -451,11 +472,12 @@ function layout(cards, vw, vh, charW, pocket) {
     card.rot = ((i * 37) % 17) - 8;
 
     /* A blur on a moving layer is redrawn every frame, and the field has
-       dozens. Lite keeps the depth in brightness and opacity alone. */
+       dozens. Lite keeps the depth in opacity alone: over the night sky,
+       fading a card reads the same as dimming it, and costs no filter. */
     card.node.style.filter = lite.on
-      ? `brightness(${card.bright.toFixed(2)})`
+      ? ''
       : `blur(${card.blur.toFixed(1)}px) brightness(${card.bright.toFixed(2)})`;
-    card.node.style.opacity = card.alpha.toFixed(2);
+    card.node.style.opacity = (lite.on ? card.alpha * card.bright : card.alpha).toFixed(2);
   });
 
   /* Featured: at the focus depth, lit, and tilted just enough to still feel
@@ -506,9 +528,9 @@ function stream(cards, flow, span, vh, run, s, sway) {
        makes a blurred card rasterise again every frame. Held still, the card
        only moves, which the compositor does for nothing. */
     const rot = sway ? card.rot + Math.sin(s * 0.32 + card.seed) * (card.hi ? 0.8 : 2.6) : card.rot;
-    card.node.style.transform =
-      `translate3d(${card.x}px, ${(y + card.y0).toFixed(1)}px, 0) `
+    const tf = `translate3d(${card.x.toFixed(1)}px, ${(y + card.y0).toFixed(1)}px, 0) `
       + `rotate(${rot.toFixed(2)}deg) scale(${card.scale.toFixed(3)})`;
+    if (tf !== card.tf) card.node.style.transform = card.tf = tf;
   }
 }
 

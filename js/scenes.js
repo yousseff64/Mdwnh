@@ -17,7 +17,7 @@
    still frame and nothing moves.
    ============================================================ */
 
-import { canvasDpr, clamp, cloudDrift, el, reduced, tick, whileVisible } from './util.js';
+import { canvasDpr, clamp, driftClouds, el, reduced, tick } from './util.js?v=20261216';
 
 const TAU = Math.PI * 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -526,7 +526,6 @@ function cloud(c, look, tint) {
     'aria-hidden': 'true',
     style: `left:${c.x}%;top:${c.y}%;width:min(${c.w}rem, ${(c.w * 2.4).toFixed(1)}vw);`
          + `filter:blur(${(c.b * look.b).toFixed(1)}px);opacity:${look.a};--cloud-color:${tint};`
-         + (c.f ? 'transform:scaleX(-1);' : '')
   });
 }
 
@@ -547,8 +546,8 @@ export function dressHero(back, front, scene, th, painted = false) {
   front.append(...FRONT.map((c) => cloud(c, look, th.cloud)));
 
   if (!reduced.matches) {
-    whileVisible(back, cloudDrift(back));
-    whileVisible(front, cloudDrift(front));
+    driftClouds(back);
+    driftClouds(front);
   }
   return piece?.follow || null;
 }

@@ -12,7 +12,7 @@
    one still speaker, no drift, and reactions that only fade.
    ============================================================ */
 
-import { $, $$, el, reduced, tick, whileVisible, cloudDrift, spring, step } from './util.js';
+import { $, $$, el, reduced, tick, driftClouds, spring, step } from './util.js?v=20261216';
 
 /* What each سراج says when the ring comes round to them. The blue سراج is
    sharing his screen and the studio's showreel is what is on it, so that
@@ -223,9 +223,9 @@ export function initCommunity() {
   document.addEventListener('visibilitychange', run);
 
   if (!still) {
-    whileVisible(section, cloudDrift(section));
+    driftClouds(section);
     /* the footer's bank rises into this sky, so it drifts with it */
     const bank = $('.pfoot__clouds--bank');
-    if (bank) whileVisible(bank, cloudDrift(bank));
+    if (bank) driftClouds(bank);
   }
 }

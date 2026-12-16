@@ -8,7 +8,7 @@
    up instead. Reduced motion keeps still cards and the poster.
    ============================================================ */
 
-import { $, $$, afterLoad, clamp, reduced, tick, whileVisible, cloudDrift, spring, step } from './util.js';
+import { $, $$, afterLoad, clamp, reduced, tick, driftClouds, spring, step } from './util.js?v=20261216';
 
 export function initContribute() {
   const section = $('#contribute');
@@ -112,7 +112,7 @@ export function initContribute() {
 
   if (still) return;
 
-  whileVisible(section, cloudDrift(section));
+  driftClouds(section);
 
   /* The cast loop is the same file مَنْ نَحْنُ already fetched. Ask for it
      a screen early so the first hover never waits on the network. */
