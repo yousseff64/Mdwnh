@@ -35,14 +35,5 @@ window.MDWNH_YT = [
     "link": "https://www.youtube.com/watch?v=00aH0qeo6dY",
     "channelName": "مدونة ستوديو",
     "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
-  },
-  {
-    "videoId": "tJfiXnSMD0c",
-    "title": "قصة باب الحجرة🚪 - اقرأها الآن !!",
-    "published": "2026-04-25T16:21:46+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/tJfiXnSMD0c/hqdefault.jpg",
-    "link": "https://www.youtube.com/watch?v=tJfiXnSMD0c",
-    "channelName": "مدونة ستوديو",
-    "channelLogo": "https://yt3.googleusercontent.com/apu6FAcP-w3EFsajL69rocCwXpI0jAameG7YKcZd6N6zIY237884g79JjbDCil29TMGlC_hLiw=s900-c-k-c0x00ffffff-no-rj"
   }
 ];
