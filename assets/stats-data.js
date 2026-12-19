@@ -2,9 +2,9 @@
    The hand entered numbers live in v4/js/data.js; this file only carries
    what can be read off a public page. */
 window.MDWNH_STATS = {
-  "ytViews": 1414510,
+  "ytViews": 1415109,
   "ytSubsText": "37.2 ألف مشترك",
   "ytVideos": 107,
-  "discMembers": 1356,
+  "discMembers": 1355,
   "at": "2026-12-19"
 };
